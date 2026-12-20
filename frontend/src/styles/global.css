@@ -1,0 +1,56 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-family);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+    color: var(--color-text-primary);
+    background-color: var(--color-background);
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+h1 {
+    font-size: var(--font-size-display);
+    line-height: var(--line-height-display);
+    font-weight: 700;
+}
+
+h2 {
+    font-size: var(--font-size-page-title);
+    line-height: var(--line-height-page-title);
+    font-weight: 700;
+}
+
+h3 {
+    font-size: var(--font-size-section-title);
+    line-height: var(--line-height-section-title);
+    font-weight: 600;
+}

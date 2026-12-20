@@ -1,0 +1,105 @@
+.register-name-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: start;
+}
+
+.register-password-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Password Strength Meter */
+
+.password-strength {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.password-strength-bars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+.password-strength-segment {
+    height: 4px;
+    border-radius: var(--radius-badge);
+    background-color: var(--color-border);
+    transition: background-color 0.2s ease;
+}
+
+.password-strength-segment.is-weak {
+    background-color: var(--color-danger);
+}
+
+.password-strength-segment.is-medium {
+    background-color: var(--color-warning);
+}
+
+.password-strength-segment.is-strong {
+    background-color: var(--color-success);
+}
+
+.password-strength-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 16px;
+    font-size: 11.5px;
+    line-height: 16px;
+}
+
+.password-strength-label {
+    font-weight: 500;
+}
+
+.password-strength-label.is-weak {
+    color: var(--color-danger);
+}
+
+.password-strength-label.is-medium {
+    color: var(--color-warning);
+}
+
+.password-strength-label.is-strong {
+    color: var(--color-success);
+}
+
+.password-strength-hint {
+    color: var(--color-text-secondary);
+    text-align: right;
+    margin-left: auto;
+}
+
+/* Terms & Conditions */
+
+.register-terms-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.register-terms-error {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--color-danger);
+}
+
+/* Responsive: Mobile */
+
+@media (max-width: 480px) {
+    .register-name-row {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .password-strength-meta {
+        flex-wrap: wrap;
+        gap: 4px 8px;
+    }
+}

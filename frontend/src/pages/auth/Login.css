@@ -1,0 +1,30 @@
+.login-options-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: -2px;
+}
+
+.login-forgot-link {
+    display: inline-block;
+    color: var(--color-secondary);
+    font-family: var(--font-family);
+    font-size: 12.5px;
+    line-height: 18px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.login-forgot-link:hover {
+    color: #23877B;
+    text-decoration: underline;
+}
+
+@media (max-width: 390px) {
+    .login-options-row {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}

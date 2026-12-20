@@ -1,0 +1,64 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    /* Brand colors */
+    --color-primary: #243B53;
+    --color-secondary: #2A9D8F;
+
+    /* Backgrounds */
+    --color-background: #F7F9FC;
+    --color-surface: #FFFFFF;
+
+    /* Text */
+    --color-text-primary: #1F2937;
+    --color-text-secondary: #64748B;
+
+    /* Status */
+    --color-success: #16A34A;
+    --color-danger: #DC2626;
+    --color-warning: #F59E0B;
+
+    /* Borders */
+    --color-border: #E5E7EB;
+
+    /* Typography */
+    --font-family: 'Inter', sans-serif;
+
+    --font-size-display: 40px;
+    --line-height-display: 48px;
+
+    --font-size-page-title: 28px;
+    --line-height-page-title: 36px;
+
+    --font-size-section-title: 20px;
+    --line-height-section-title: 28px;
+
+    --font-size-card-title: 16px;
+    --line-height-card-title: 24px;
+
+    --font-size-body: 14px;
+    --line-height-body: 22px;
+
+    --font-size-label: 12px;
+    --line-height-label: 16px;
+
+    /* Spacing */
+    --spacing-1: 4px;
+    --spacing-2: 8px;
+    --spacing-3: 12px;
+    --spacing-4: 16px;
+    --spacing-6: 24px;
+    --spacing-8: 32px;
+
+    /* Border radius */
+    --radius-input: 8px;
+    --radius-button: 10px;
+    --radius-card: 12px;
+    --radius-card-large: 16px;
+    --radius-badge: 99px;
+
+    /* Layout */
+    --container-desktop: 1440px;
+    --breakpoint-tablet: 768px;
+    --breakpoint-mobile: 390px;
+}

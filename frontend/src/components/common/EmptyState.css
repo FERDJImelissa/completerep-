@@ -1,0 +1,33 @@
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 48px 24px;
+    background: #FFFFFF;
+    border: 1px dashed #E5E7EB;
+    border-radius: 16px;
+}
+
+.empty-state-icon {
+    font-size: 40px;
+    margin-bottom: 16px;
+}
+
+.empty-state h3 {
+    font-size: 18px;
+    color: #243B53;
+    margin: 0 0 8px;
+}
+
+.empty-state p {
+    font-size: 14px;
+    color: #64748B;
+    margin: 0;
+    max-width: 350px;
+}
+
+.empty-state-action {
+    margin-top: 20px;
+}

@@ -1,0 +1,50 @@
+sequenceDiagram
+    autonumber
+    actor U as Membre
+    participant R as ExpensesTab.jsx
+    participant F as financeService.js
+    participant C as ExpenseController
+    participant P as ExpensePolicy / GroupPolicy
+    participant ES as ExpenseService
+    participant X as ExchangeRateService
+    participant API as open.er-api.com
+    participant DB as MySQL
+
+    U->>R: Choisit devise EUR
+    R->>F: getExchangeRate(EUR)
+    F->>C: GET /api/exchange-rates?currency=EUR
+    C->>X: getRate(EUR)
+    alt Taux en cache (6 h)
+        X-->>C: Taux du cache
+    else Cache expiré
+        X->>API: Requête du taux
+        API-->>X: Taux EUR vers DZD
+        X->>X: Met en cache 6 h et 7 jours en secours
+        X-->>C: Taux
+    end
+    C-->>R: Taux affiché (modifiable)
+
+    U->>R: Remplit titre, montant, payeurs, participants, justificatif
+    R->>F: createExpense(FormData)
+    F->>C: POST /api/groups/{group}/expenses
+    C->>P: L'utilisateur est membre du groupe ?
+    P-->>C: Autorisé
+    C->>C: StoreExpenseRequest valide
+    C->>ES: create(group, user, data)
+    ES->>DB: BEGIN et lockForUpdate sur le groupe
+    ES->>ES: Calcule amount_dzd = amount x taux
+    ES->>ES: Vérifie somme des payeurs = montant total
+    alt Répartition égale
+        ES->>ES: MoneyMath.splitEqually (centimes répartis)
+    else Répartition personnalisée
+        ES->>ES: Vérifie somme des parts = montant total
+    end
+    ES->>DB: INSERT expenses
+    ES->>DB: INSERT expense_payers
+    ES->>DB: INSERT expense_shares
+    ES->>DB: INSERT activity_logs
+    ES->>DB: INSERT notifications
+    ES->>DB: COMMIT
+    ES-->>C: Dépense créée
+    C-->>R: 201 ExpenseResource
+    R-->>U: Dépense affichée, soldes recalculés

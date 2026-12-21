@@ -1,0 +1,22 @@
+flowchart TD
+    S((Début)) --> A[Ouvrir l'onglet Dépenses]
+    A --> B[Saisir titre, catégorie, montant, date]
+    B --> C{Devise ?}
+    C -- DZD --> D[Taux = 1]
+    C -- EUR ou USD --> E[Récupérer le taux via l'API et le cache]
+    E --> E2[Ajuster le taux si besoin]
+    D --> F
+    E2 --> F[Choisir les payeurs et leurs montants]
+    F --> G{Somme payée = montant total ?}
+    G -- Non --> F
+    G -- Oui --> H{Type de répartition}
+    H -- Égale --> I[Division BCMath, centimes distribués]
+    H -- Personnalisée --> J[Saisir la part de chaque participant]
+    J --> K{Somme des parts = total ?}
+    K -- Non --> J
+    K -- Oui --> L
+    I --> L[Joindre un justificatif, optionnel]
+    L --> M[Transaction SQL : expenses, payers, shares, logs]
+    M --> N[Notifier les membres]
+    N --> O[Recalculer les soldes]
+    O --> Fin((Fin))

@@ -209,7 +209,7 @@ La gestion des remboursements est assurée par `SettlementService.php` et `Group
 
 ## 6. Base de données
 
-La base de données MySQL `coloc_dz` contient **20 tables** toutes configurées avec le moteur **InnoDB** et reliées par **17 clés étrangères** réelles. Le schéma complet est également disponible séparément dans [Base_De_Donnees_ColocDZ.mmd](file:///c:/Dev/completerep-/docs/Base_De_Donnees_ColocDZ.mmd).
+La base de données MySQL `coloc_dz` contient **20 tables** toutes configurées avec le moteur **InnoDB** et reliées par **17 clés étrangères** réelles. Le schéma complet est également disponible séparément dans [erd.mmd](file:///c:/Dev/completerep-/docs/diagrammes/erd.mmd).
 
 ### 6.1 Rôle des 20 tables
 

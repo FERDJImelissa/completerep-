@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph CLIENT["💻 Poste client"]
+        Browser["Navigateur Web<br/>(Chrome, Firefox...)"]
+    end
+
+    subgraph DEV["🖥️ Serveur / Machine de développement"]
+        subgraph NODE["Node.js"]
+            Vite["Serveur Vite<br/>React 19<br/>localhost:5173"]
+        end
+        subgraph PHP["PHP 8.x"]
+            Laravel["Laravel 13 + Sanctum<br/>API /api/...<br/>localhost:8000"]
+            Storage["storage/app/private<br/>(justificatifs)"]
+        end
+        subgraph SQL["MySQL 8.4"]
+            DB[("coloc_dz<br/>InnoDB, 20 tables")]
+        end
+    end
+
+    subgraph CLOUD["☁️ Service externe"]
+        ER["open.er-api.com<br/>Taux de change"]
+    end
+
+    Browser -- "HTTP :5173" --> Vite
+    Browser -- "HTTP /api + cookies de session" --> Laravel
+    Laravel -- "SQL :3306" --> DB
+    Laravel --> Storage
+    Laravel -- "HTTPS" --> ER

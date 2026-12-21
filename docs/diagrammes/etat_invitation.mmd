@@ -1,0 +1,9 @@
+stateDiagram-v2
+    [*] --> pending : Groupe créé, code généré (7 jours)
+    pending --> accepted : Un membre rejoint avec le code
+    accepted --> accepted : D'autres membres rejoignent (code actif)
+    pending --> declined : Refusée
+    pending --> expired : Date expires_at dépassée
+    accepted --> expired : Date expires_at dépassée
+    declined --> [*]
+    expired --> [*]

@@ -1,0 +1,38 @@
+flowchart LR
+    subgraph FE["Frontend : React 19 + Vite"]
+        direction TB
+        Pages["Pages et composants<br/>Dashboard, Groups, GroupDetails, Settings..."]
+        Ctx["Contextes<br/>AuthContext, GroupsContext"]
+        Svc["Services<br/>authService, groupsService, financeService..."]
+        Router["AppRouter + ProtectedRoute"]
+        Router --> Pages
+        Pages --> Ctx
+        Pages --> Svc
+        Ctx --> Svc
+    end
+
+    subgraph BE["Backend : Laravel 13"]
+        direction TB
+        Routes["routes/api.php + Sanctum"]
+        Req["FormRequests"]
+        Pol["Policies"]
+        Ctrl["Contrôleurs + Resources"]
+        Serv["Services métier<br/>ExpenseService, SettlementService,<br/>GroupBalanceService, ExchangeRateService,<br/>ActivityLogService"]
+        Mod["Modèles Eloquent"]
+        Routes --> Req --> Ctrl
+        Ctrl --> Pol
+        Ctrl --> Serv
+        Serv --> Mod
+    end
+
+    subgraph DBS["Base de données"]
+        MySQL[("MySQL 8.4<br/>coloc_dz")]
+    end
+
+    EXT["API externe<br/>open.er-api.com"]
+    FS[("Stockage privé<br/>justificatifs")]
+
+    Svc -- "HTTP / JSON + CSRF" --> Routes
+    Mod -- "SQL InnoDB" --> MySQL
+    Serv -- "HTTP" --> EXT
+    Serv --> FS

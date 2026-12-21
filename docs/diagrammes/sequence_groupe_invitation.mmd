@@ -1,0 +1,36 @@
+sequenceDiagram
+    autonumber
+    actor M as Melissa (admin)
+    actor A as Amine
+    participant R as React
+    participant L as Laravel
+    participant DB as MySQL
+
+    M->>R: Remplit CreateGroupModal
+    R->>L: POST /api/groups
+    L->>L: StoreGroupRequest valide
+    L->>DB: BEGIN TRANSACTION
+    L->>DB: INSERT groups
+    L->>DB: INSERT group_members (role = admin)
+    L->>DB: INSERT group_invitations (COLOC-XXXXXX, 7 jours)
+    L->>DB: INSERT activity_logs
+    L->>DB: COMMIT
+    L-->>R: 201 groupe + code d'invitation
+    R-->>M: Affiche le code à copier
+    M-->>A: Partage le code COLOC-XXXXXX
+
+    A->>R: Saisit le code dans Rejoindre un groupe
+    R->>L: POST /api/invitations/join
+    L->>DB: SELECT group_invitations WHERE code
+    DB-->>L: Invitation
+    L->>L: Vérifie expiration, statut, non déjà membre
+    alt Code valide
+        L->>DB: INSERT group_members (role = member)
+        L->>DB: INSERT activity_logs
+        L->>DB: INSERT notifications (autres membres)
+        L-->>R: 200 groupe
+        R-->>A: Redirection vers /groups/:id
+    else Code invalide ou expiré
+        L-->>R: 422 Erreur
+        R-->>A: Affiche l'erreur
+    end

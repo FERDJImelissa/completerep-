@@ -1,0 +1,34 @@
+flowchart TD
+    Start((Début)) --> Auth{Compte existant ?}
+    Auth -- Non --> Reg[S'inscrire]
+    Auth -- Oui --> Log[Se connecter]
+    Reg --> Dash[Tableau de bord]
+    Log --> Dash
+
+    Dash --> Grp{Appartient à un groupe ?}
+    Grp -- Non --> Choix{Action}
+    Choix -- Créer --> Create[Créer un groupe et obtenir le code COLOC-XXXXXX]
+    Choix -- Rejoindre --> Join[Saisir le code d'invitation]
+    Join --> Valid{Code valide et non expiré ?}
+    Valid -- Non --> Join
+    Valid -- Oui --> InGroup
+    Create --> InGroup[Accéder au groupe]
+    Grp -- Oui --> InGroup
+
+    InGroup --> Act{Que faire ?}
+    Act -- Dépense --> Exp[Ajouter une dépense]
+    Act -- Soldes --> Bal[Consulter les soldes]
+    Act -- Remboursement --> Set[Déclarer un remboursement]
+    Act -- Historique --> Hist[Consulter l'activité]
+
+    Exp --> Recalc[Recalcul des soldes et notifications]
+    Recalc --> InGroup
+    Bal --> InGroup
+    Hist --> InGroup
+
+    Set --> Pending[Statut pending]
+    Pending --> Resp{Le destinataire répond}
+    Resp -- Confirme --> Done[Statut completed, soldes mis à jour]
+    Resp -- Refuse --> Ref[Statut refused, dette inchangée]
+    Done --> InGroup
+    Ref --> InGroup

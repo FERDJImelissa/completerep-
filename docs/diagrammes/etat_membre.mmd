@@ -1,0 +1,8 @@
+stateDiagram-v2
+    [*] --> Admin : Création du groupe
+    [*] --> Membre : Rejoint avec un code
+    Membre --> Admin : Reçoit le rôle (transfert)
+    Admin --> Membre : Transfère son rôle
+    Membre --> Quitte : Quitte ou est retiré (solde = 0 et aucun pending)
+    Admin --> Quitte : Seul membre restant
+    Quitte --> [*]

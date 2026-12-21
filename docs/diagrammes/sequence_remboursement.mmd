@@ -1,0 +1,45 @@
+sequenceDiagram
+    autonumber
+    actor Me as Melissa (débitrice)
+    actor Am as Amine (créancier)
+    participant R as React
+    participant C as SettlementController
+    participant SS as SettlementService
+    participant BS as GroupBalanceService
+    participant DB as MySQL
+
+    Me->>R: Clique sur Déclarer ce remboursement
+    R->>C: POST /api/groups/{group}/settlements
+    C->>C: Valide (destinataire, montant, mode de paiement)
+    C->>SS: declare(group, Melissa, data)
+    SS->>DB: BEGIN et lockForUpdate sur les remboursements pending
+    SS->>BS: getMaxDeclarableSettlementDzd()
+    BS-->>SS: Dette restante (pending déduits)
+    alt Montant <= dette restante
+        SS->>DB: INSERT settlements (status = pending)
+        SS->>DB: INSERT activity_logs
+        SS->>DB: INSERT notifications pour Amine
+        SS->>DB: COMMIT
+        SS-->>R: 201 remboursement pending
+        R-->>Me: En attente de confirmation
+    else Montant trop élevé
+        SS->>DB: ROLLBACK
+        SS-->>R: 422 dépasse la dette
+    end
+
+    Am->>R: Ouvre l'onglet Remboursements
+    alt Confirmation
+        R->>C: POST .../settlements/{id}/confirm
+        C->>C: SettlementPolicy (seul to_user_id)
+        C->>SS: confirm(settlement)
+        SS->>DB: UPDATE status = completed, responded_at
+        SS->>DB: INSERT activity_logs et notifications
+        SS-->>R: 200
+        R-->>Am: Soldes mis à jour
+    else Refus
+        R->>C: POST .../settlements/{id}/refuse
+        C->>SS: refuse(settlement)
+        SS->>DB: UPDATE status = refused
+        SS-->>R: 200
+        R-->>Am: Dette inchangée
+    end

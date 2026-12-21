@@ -1,0 +1,188 @@
+classDiagram
+    direction LR
+
+    class User {
+        +bigint id
+        +string first_name
+        +string last_name
+        +string name
+        +string email
+        +string password
+        +string locale
+        +string default_currency
+        +bool email_notifications_enabled
+        +bool in_app_notifications_enabled
+        +datetime password_changed_at
+        +groups()
+        +expensesPaid()
+        +settlementsSent()
+        +settlementsReceived()
+    }
+
+    class Group {
+        +bigint id
+        +string name
+        +string description
+        +string category
+        +string currency
+        +date start_date
+        +date end_date
+        +bigint created_by
+        +members()
+        +expenses()
+        +settlements()
+        +invitations()
+    }
+
+    class GroupMember {
+        +bigint id
+        +bigint group_id
+        +bigint user_id
+        +string role
+        +datetime joined_at
+    }
+
+    class GroupInvitation {
+        +bigint id
+        +string code
+        +string status
+        +datetime expires_at
+        +bigint invited_by
+        +bigint accepted_by
+        +isExpired() bool
+    }
+
+    class Expense {
+        +bigint id
+        +string title
+        +string category
+        +decimal amount
+        +string currency
+        +decimal exchange_rate
+        +decimal amount_dzd
+        +string split_type
+        +date expense_date
+        +string receipt_path
+        +payers()
+        +shares()
+    }
+
+    class ExpensePayer {
+        +decimal amount_paid
+        +decimal amount_paid_dzd
+    }
+
+    class ExpenseShare {
+        +decimal share_amount
+        +decimal share_amount_dzd
+    }
+
+    class Settlement {
+        +bigint id
+        +bigint from_user_id
+        +bigint to_user_id
+        +decimal amount
+        +string currency
+        +decimal exchange_rate
+        +decimal amount_dzd
+        +string payment_method
+        +string status
+        +string note
+        +datetime responded_at
+    }
+
+    class ActivityLog {
+        +bigint id
+        +string action
+        +string subject_type
+        +bigint subject_id
+        +json metadata
+    }
+
+    class OrphanArchive {
+        +string source_table
+        +bigint original_id
+        +json payload
+    }
+
+    class ExpenseService {
+        +create(Group, User, array) Expense
+        +update(Expense, array) Expense
+        +delete(Expense)
+    }
+
+    class GroupBalanceService {
+        +computeBalances(Group) array
+        +simplifyDebts(array) array
+        +getMaxDeclarableSettlementDzd() decimal
+    }
+
+    class SettlementService {
+        +declare(Group, User, array) Settlement
+        +confirm(Settlement)
+        +refuse(Settlement)
+    }
+
+    class ExchangeRateService {
+        +getRate(string currency) decimal
+    }
+
+    class ActivityLogService {
+        +log(Group, User, string action, Model subject)
+    }
+
+    class MoneyMath {
+        <<utility>>
+        +normalize(string) string
+        +splitEqually(string, int) array
+    }
+
+    class GroupPolicy {
+        +view()
+        +update()
+        +delete()
+    }
+
+    class ExpensePolicy {
+        +update()
+        +delete()
+    }
+
+    class SettlementPolicy {
+        +confirm()
+        +refuse()
+    }
+
+    class ColocNotification {
+        +string type
+        +json data
+        +datetime read_at
+    }
+
+    User "1" --> "0..*" Group : crée
+    User "1" --> "0..*" GroupMember
+    Group "1" *-- "1..*" GroupMember
+    Group "1" *-- "0..*" GroupInvitation
+    Group "1" *-- "0..*" Expense
+    Group "1" *-- "0..*" Settlement
+    Group "1" *-- "0..*" ActivityLog
+    Expense "1" *-- "1..*" ExpensePayer
+    Expense "1" *-- "1..*" ExpenseShare
+    User "1" --> "0..*" ExpensePayer
+    User "1" --> "0..*" ExpenseShare
+    User "1" --> "0..*" Settlement : from / to
+    User "1" --> "0..*" ActivityLog : acteur
+    User "1" --> "0..*" ColocNotification
+
+    ExpenseService ..> Expense
+    ExpenseService ..> MoneyMath
+    ExpenseService ..> ExchangeRateService
+    ExpenseService ..> ActivityLogService
+    SettlementService ..> Settlement
+    SettlementService ..> GroupBalanceService
+    SettlementService ..> ActivityLogService
+    GroupBalanceService ..> MoneyMath
+    ActivityLogService ..> ActivityLog
+    GroupPolicy ..> Group
+    ExpensePolicy ..> Expense
+    SettlementPolicy ..> Settlement

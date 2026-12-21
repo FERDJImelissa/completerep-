@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> pending : Le débiteur déclare le remboursement
+    pending --> completed : Le destinataire confirme la réception
+    pending --> refused : Le destinataire refuse
+    completed --> [*]
+    refused --> [*]
+
+    note right of pending
+        Les soldes ne changent pas
+        mais le montant est réservé
+    end note
+    note right of completed
+        Les soldes nets sont mis à jour
+    end note

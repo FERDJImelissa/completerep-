@@ -1,0 +1,38 @@
+sequenceDiagram
+    autonumber
+    actor U as Utilisateur
+    participant R as React (Register.jsx / Login.jsx)
+    participant S as authService.js
+    participant L as Laravel (AuthController)
+    participant DB as MySQL
+
+    Note over U,DB: Inscription
+    U->>R: Remplit le formulaire d'inscription
+    R->>S: register(data)
+    S->>L: GET /sanctum/csrf-cookie
+    L-->>S: Cookie XSRF-TOKEN
+    S->>L: POST /api/register
+    L->>L: RegisterRequest valide les données
+    L->>DB: INSERT users (mot de passe haché)
+    DB-->>L: Utilisateur créé
+    L->>L: Connexion et session créée
+    L-->>S: 201 JSON utilisateur
+    S-->>R: Utilisateur connecté
+    R-->>U: Redirection vers /dashboard
+
+    Note over U,DB: Connexion
+    U->>R: Saisit email et mot de passe
+    R->>S: login(credentials)
+    S->>L: POST /api/login
+    L->>DB: SELECT users WHERE email
+    DB-->>L: Utilisateur
+    alt Identifiants valides
+        L->>L: Régénère la session
+        L-->>S: 200 JSON utilisateur
+        S-->>R: Succès
+        R-->>U: Accès au /dashboard
+    else Identifiants invalides
+        L-->>S: 422 Erreur
+        S-->>R: Message d'erreur
+        R-->>U: Affiche l'erreur
+    end

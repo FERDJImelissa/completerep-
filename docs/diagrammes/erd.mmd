@@ -203,7 +203,6 @@ erDiagram
         int batch
     }
 
-    %% 17 Cles etrangeres MySQL reelles (InnoDB)
     users ||--o{ groups : "created_by (SET NULL)"
     groups ||--o{ group_members : "group_id (CASCADE)"
     users ||--o{ group_members : "user_id (RESTRICT)"
@@ -228,7 +227,6 @@ erDiagram
     groups ||--o{ activity_logs : "group_id (CASCADE)"
     users ||--o{ activity_logs : "actor_id (SET NULL)"
 
-    %% Relations logiques Laravel (sans contrainte FK SQL)
     users ||..o{ notifications : "notifiable_id (polymorphe)"
     users ||..o{ sessions : "user_id (session SPA)"
     users ||..o| password_reset_tokens : "email (reinitialisation)"

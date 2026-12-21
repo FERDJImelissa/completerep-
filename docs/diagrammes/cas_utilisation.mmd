@@ -1,0 +1,62 @@
+flowchart LR
+    V(["👤 Visiteur"])
+    M(["👤 Membre"])
+    A(["👤 Administrateur du groupe"])
+    API(["⚙️ API de taux de change"])
+
+    subgraph SYS["Système ColocDZ"]
+        direction TB
+        UC1([S'inscrire])
+        UC2([Se connecter])
+        UC3([Réinitialiser le mot de passe])
+        UC4([Consulter le tableau de bord])
+        UC5([Créer un groupe])
+        UC6([Rejoindre un groupe avec un code])
+        UC7([Consulter les membres])
+        UC8([Ajouter une dépense])
+        UC9([Modifier ou supprimer une dépense])
+        UC10([Joindre un justificatif])
+        UC11([Consulter les soldes])
+        UC12([Déclarer un remboursement])
+        UC13([Confirmer ou refuser un remboursement])
+        UC14([Consulter l'historique d'activités])
+        UC15([Gérer les notifications])
+        UC16([Modifier le profil et le mot de passe])
+        UC17([Gérer les paramètres])
+        UC18([Supprimer son compte])
+        UC19([Quitter un groupe])
+        UC20([Transférer le rôle admin])
+        UC21([Retirer un membre])
+        UC22([Modifier ou supprimer le groupe])
+        UC23([Obtenir le taux de change])
+    end
+
+    V --> UC1
+    V --> UC2
+    V --> UC3
+
+    M --> UC4
+    M --> UC5
+    M --> UC6
+    M --> UC7
+    M --> UC8
+    M --> UC9
+    M --> UC11
+    M --> UC12
+    M --> UC13
+    M --> UC14
+    M --> UC15
+    M --> UC16
+    M --> UC17
+    M --> UC18
+    M --> UC19
+
+    A --> UC20
+    A --> UC21
+    A --> UC22
+    A -. "hérite de Membre" .-> M
+
+    UC8 -. "«include»" .-> UC23
+    UC8 -. "«extend»" .-> UC10
+    UC23 --> API
+    UC12 -. "«include»" .-> UC11

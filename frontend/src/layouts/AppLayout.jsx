@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import Avatar from "../components/common/Avatar";
 import { useAuth } from "../hooks/useAuth";
+import { useGroups } from "../context/GroupsContext";
+import notificationsService from "../services/notificationsService";
 import "./AppLayout.css";
 
 function LogoMark() {
@@ -60,6 +62,15 @@ function SettingsIcon() {
     );
 }
 
+function UserIcon() {
+    return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+        </svg>
+    );
+}
+
 function SearchIcon() {
     return (
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -67,6 +78,18 @@ function SearchIcon() {
             <path d="m21 21-4.3-4.3" />
         </svg>
     );
+}
+
+function formatNotificationDate(dateStr) {
+    if (!dateStr) return "";
+    const parsed = new Date(dateStr);
+    if (Number.isNaN(parsed.getTime())) return "";
+    return parsed.toLocaleString("fr-FR", {
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+    });
 }
 
 function AppLayout({
@@ -78,9 +101,146 @@ function AppLayout({
 }) {
     const navigate = useNavigate();
     const { user, logout } = useAuth();
+    const { groups } = useGroups();
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+        try {
+            return localStorage.getItem("colocdz_sidebar_collapsed") === "1";
+        } catch {
+            return false;
+        }
+    });
     const [userMenuOpen, setUserMenuOpen] = useState(false);
     const [headerSearch, setHeaderSearch] = useState("");
+
+    const toggleSidebarCollapsed = () => {
+        setSidebarCollapsed((prev) => {
+            const next = !prev;
+            try {
+                localStorage.setItem("colocdz_sidebar_collapsed", next ? "1" : "0");
+            } catch {
+                // Ignore storage errors
+            }
+            return next;
+        });
+    };
+
+    // Notifications state
+    const [notifOpen, setNotifOpen] = useState(false);
+    const [notifications, setNotifications] = useState([]);
+    const [unreadCount, setUnreadCount] = useState(0);
+    const [notifLoading, setNotifLoading] = useState(false);
+    const [notifError, setNotifError] = useState("");
+    const notifDropdownRef = useRef(null);
+
+    const loadUnreadCount = useCallback(async () => {
+        if (!user?.id) return;
+        try {
+            const count = await notificationsService.getUnreadCount();
+            setUnreadCount(count);
+        } catch {
+            // Silent fail on background count check
+        }
+    }, [user?.id]);
+
+    const loadNotificationsList = useCallback(async () => {
+        if (!user?.id) return;
+        setNotifLoading(true);
+        setNotifError("");
+        try {
+            const res = await notificationsService.getNotifications(1, 15);
+            setNotifications(res?.data || []);
+        } catch (err) {
+            setNotifError(
+                err?.message || "Impossible de charger les notifications."
+            );
+        } finally {
+            setNotifLoading(false);
+        }
+    }, [user?.id]);
+
+    useEffect(() => {
+        if (!user?.id) return;
+        let isMounted = true;
+
+        async function fetchCount() {
+            try {
+                const count = await notificationsService.getUnreadCount();
+                if (isMounted) {
+                    setUnreadCount(count);
+                }
+            } catch {
+                // Silent fail on background count check
+            }
+        }
+
+        fetchCount();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [user?.id]);
+
+    useEffect(() => {
+        if (!notifOpen) return;
+
+        function handleClickOutside(event) {
+            if (
+                notifDropdownRef.current &&
+                !notifDropdownRef.current.contains(event.target)
+            ) {
+                setNotifOpen(false);
+            }
+        }
+
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, [notifOpen]);
+
+    const handleToggleNotifications = () => {
+        const next = !notifOpen;
+        setNotifOpen(next);
+        if (next) {
+            loadNotificationsList();
+            loadUnreadCount();
+        }
+    };
+
+    const handleMarkAsRead = async (notif, event) => {
+        event?.stopPropagation();
+        if (notif.is_read) return;
+        try {
+            const updated = await notificationsService.markAsRead(notif.id);
+            setNotifications((prev) =>
+                prev.map((item) => (item.id === notif.id ? updated : item))
+            );
+            setUnreadCount((prev) => Math.max(0, prev - 1));
+        } catch {
+            // Ignore transient error
+        }
+    };
+
+    const handleNotificationClick = async (notif) => {
+        if (!notif.is_read) {
+            await handleMarkAsRead(notif);
+        }
+        setNotifOpen(false);
+        if (notif.group_id) {
+            navigate(`/groups/${notif.group_id}`);
+        }
+    };
+
+    const handleMarkAllAsRead = async () => {
+        try {
+            await notificationsService.markAllAsRead();
+            setNotifications((prev) =>
+                prev.map((item) => ({ ...item, is_read: true }))
+            );
+            setUnreadCount(0);
+        } catch {
+            setNotifError("Impossible de marquer toutes les notifications comme lues.");
+        }
+    };
 
     const displayName =
         user?.name ||
@@ -124,22 +284,84 @@ function AppLayout({
                 />
             )}
 
-            <aside className={`app-sidebar ${sidebarOpen ? "is-open" : ""}`}>
+            <aside
+                className={`app-sidebar ${sidebarOpen ? "is-open" : ""} ${
+                    sidebarCollapsed ? "is-collapsed" : ""
+                }`}
+            >
                 <div className="app-sidebar-top">
-                    <Link
-                        to="/dashboard"
-                        className="app-brand"
-                        onClick={() => setSidebarOpen(false)}
-                    >
-                        <span className="app-brand-icon">
-                            <LogoMark />
-                        </span>
-                        <span className="app-brand-name">ColocDZ</span>
-                    </Link>
+                    <div className="app-brand-row">
+                        <Link
+                            to="/dashboard"
+                            className="app-brand"
+                            onClick={() => setSidebarOpen(false)}
+                            title="ColocDZ"
+                        >
+                            <span className="app-brand-icon">
+                                <LogoMark />
+                            </span>
+                            <span className="app-brand-name">ColocDZ</span>
+                        </Link>
+
+                        <button
+                            type="button"
+                            className="app-sidebar-collapse-btn"
+                            onClick={toggleSidebarCollapsed}
+                            aria-label={
+                                sidebarCollapsed
+                                    ? "Déplier le menu"
+                                    : "Replier le menu"
+                            }
+                            title={
+                                sidebarCollapsed
+                                    ? "Déplier le menu"
+                                    : "Replier le menu"
+                            }
+                        >
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                {sidebarCollapsed ? (
+                                    <path d="m9 18 6-6-6-6" />
+                                ) : (
+                                    <path d="m15 18-6-6 6-6" />
+                                )}
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div className="app-sidebar-profile-box">
+                        <Avatar
+                            name={displayName}
+                            size={sidebarCollapsed ? "small" : "medium"}
+                        />
+                        <NavLink
+                            to="/profile"
+                            title="Mon profil"
+                            className={({ isActive }) =>
+                                `app-nav-item app-sidebar-profile-btn ${
+                                    isActive ? "is-active" : ""
+                                }`
+                            }
+                            onClick={() => setSidebarOpen(false)}
+                        >
+                            <UserIcon />
+                            <span>Mon profil</span>
+                        </NavLink>
+                    </div>
 
                     <nav className="app-nav" aria-label="Navigation principale">
                         <NavLink
                             to="/dashboard"
+                            title="Tableau de bord"
                             className={({ isActive }) =>
                                 `app-nav-item ${isActive ? "is-active" : ""}`
                             }
@@ -151,6 +373,7 @@ function AppLayout({
 
                         <NavLink
                             to="/groups"
+                            title="Mes groupes"
                             className={({ isActive }) =>
                                 `app-nav-item ${isActive ? "is-active" : ""}`
                             }
@@ -158,41 +381,53 @@ function AppLayout({
                         >
                             <GroupsIcon />
                             <span>Mes groupes</span>
+                            {groups.length > 0 && (
+                                <span className="app-nav-badge app-nav-badge-muted">
+                                    {groups.length}
+                                </span>
+                            )}
                         </NavLink>
 
-                        <button
-                            type="button"
-                            className="app-nav-item"
-                            onClick={() => {
-                                setSidebarOpen(false);
-                                navigate("/dashboard");
-                            }}
+                        <NavLink
+                            to="/activities"
+                            title="Activités"
+                            className={({ isActive }) =>
+                                `app-nav-item ${isActive ? "is-active" : ""}`
+                            }
+                            onClick={() => setSidebarOpen(false)}
                         >
                             <ActivityIcon />
                             <span>Activités</span>
-                        </button>
+                        </NavLink>
 
-                        <button
-                            type="button"
-                            className="app-nav-item"
-                            onClick={() => {
-                                setSidebarOpen(false);
-                                navigate("/dashboard");
-                            }}
+                        <NavLink
+                            to="/notifications"
+                            title="Notifications"
+                            className={({ isActive }) =>
+                                `app-nav-item ${isActive ? "is-active" : ""}`
+                            }
+                            onClick={() => setSidebarOpen(false)}
                         >
                             <BellIcon />
                             <span>Notifications</span>
-                            <span className="app-nav-badge">3</span>
-                        </button>
+                            {unreadCount > 0 && (
+                                <span className="app-nav-badge">
+                                    {unreadCount}
+                                </span>
+                            )}
+                        </NavLink>
 
-                        <button
-                            type="button"
-                            className="app-nav-item"
+                        <NavLink
+                            to="/settings"
+                            title="Paramètres"
+                            className={({ isActive }) =>
+                                `app-nav-item ${isActive ? "is-active" : ""}`
+                            }
                             onClick={() => setSidebarOpen(false)}
                         >
                             <SettingsIcon />
                             <span>Paramètres</span>
-                        </button>
+                        </NavLink>
                     </nav>
                 </div>
 
@@ -285,19 +520,134 @@ function AppLayout({
                             />
                         </form>
 
-                        <button
-                            type="button"
-                            className="app-notif-btn"
-                            aria-label="Notifications"
-                            onClick={() => navigate("/dashboard")}
-                        >
-                            <BellIcon />
-                            <span className="app-notif-dot" />
-                        </button>
+                        <div className="app-notif-wrap" ref={notifDropdownRef}>
+                            <button
+                                type="button"
+                                className="app-notif-btn"
+                                aria-label="Notifications"
+                                aria-expanded={notifOpen}
+                                onClick={handleToggleNotifications}
+                            >
+                                <BellIcon />
+                                {unreadCount > 0 && (
+                                    <span className="app-notif-count">
+                                        {unreadCount > 99 ? "99+" : unreadCount}
+                                    </span>
+                                )}
+                            </button>
 
-                        <div className="app-header-avatar">
-                            <Avatar name={displayName} size="small" />
+                            {notifOpen && (
+                                <div
+                                    className="app-notif-dropdown"
+                                    role="dialog"
+                                    aria-label="Notifications"
+                                >
+                                    <div className="app-notif-dropdown-head">
+                                        <strong>Notifications</strong>
+                                        {unreadCount > 0 && (
+                                            <button
+                                                type="button"
+                                                className="app-notif-mark-all"
+                                                onClick={handleMarkAllAsRead}
+                                            >
+                                                Tout marquer comme lu
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    {notifLoading ? (
+                                        <div className="app-notif-state">
+                                            Chargement...
+                                        </div>
+                                    ) : notifError ? (
+                                        <div className="app-notif-state is-error">
+                                            <span>{notifError}</span>
+                                            <button
+                                                type="button"
+                                                className="app-notif-mark-all"
+                                                onClick={loadNotificationsList}
+                                            >
+                                                Réessayer
+                                            </button>
+                                        </div>
+                                    ) : notifications.length === 0 ? (
+                                        <div className="app-notif-state">
+                                            Aucune notification pour le moment.
+                                        </div>
+                                    ) : (
+                                        <ul className="app-notif-list">
+                                            {notifications.map((notif) => (
+                                                <li
+                                                    key={notif.id}
+                                                    className={`app-notif-item ${
+                                                        notif.is_read
+                                                            ? "is-read"
+                                                            : "is-unread"
+                                                    }`}
+                                                >
+                                                    <button
+                                                        type="button"
+                                                        className="app-notif-item-btn"
+                                                        onClick={() =>
+                                                            handleNotificationClick(
+                                                                notif
+                                                            )
+                                                        }
+                                                    >
+                                                        <div className="app-notif-item-top">
+                                                            <strong className="app-notif-item-title">
+                                                                {notif.title}
+                                                            </strong>
+                                                            <span className="app-notif-item-date">
+                                                                {formatNotificationDate(
+                                                                    notif.created_at
+                                                                )}
+                                                            </span>
+                                                        </div>
+                                                        <p className="app-notif-item-msg">
+                                                            {notif.message}
+                                                        </p>
+                                                    </button>
+                                                    {!notif.is_read && (
+                                                        <button
+                                                            type="button"
+                                                            className="app-notif-read-btn"
+                                                            onClick={(e) =>
+                                                                handleMarkAsRead(
+                                                                    notif,
+                                                                    e
+                                                                )
+                                                            }
+                                                            title="Marquer comme lue"
+                                                        >
+                                                            Lu
+                                                        </button>
+                                                    )}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+
+                                    <div className="app-notif-dropdown-foot">
+                                        <Link
+                                            to="/notifications"
+                                            className="app-notif-view-all"
+                                            onClick={() => setNotifOpen(false)}
+                                        >
+                                            Voir toutes les notifications →
+                                        </Link>
+                                    </div>
+                                </div>
+                            )}
                         </div>
+
+                        <Link
+                            to="/profile"
+                            className="app-header-avatar"
+                            aria-label="Mon profil"
+                        >
+                            <Avatar name={displayName} size="small" />
+                        </Link>
                     </div>
                 </header>
 

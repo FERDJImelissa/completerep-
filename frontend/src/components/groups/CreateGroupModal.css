@@ -43,16 +43,114 @@
     border-top: 1px solid #F1F5F9;
 }
 
+/* Confirmation view (matching Figma "Groupe créé avec succès") */
+.create-group-success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    padding: 6px 0 4px;
+}
+
+.create-group-success-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: #DCFCE7;
+    color: var(--color-success);
+}
+
+.create-group-success-title {
+    margin: 0;
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.create-group-success-subtitle {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 20px;
+    color: var(--color-text-secondary);
+}
+
+.create-group-code-box {
+    width: 100%;
+    padding: 18px 16px;
+    border-radius: 14px;
+    background-color: #E6F5F2;
+    border: 1px solid #CBEBE4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.create-group-code-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.create-group-code-value {
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--color-primary);
+}
+
+.create-group-code-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.create-group-code-expiry {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #D97706;
+    background-color: #FEF3C7;
+    padding: 4px 10px;
+    border-radius: 99px;
+}
+
+.create-group-copy-feedback {
+    font-size: 12px;
+    font-weight: 600;
+    color: #15803D;
+}
+
+.create-group-success-actions {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 6px;
+    padding-top: 14px;
+    border-top: 1px solid #F1F5F9;
+}
+
 @media (max-width: 480px) {
     .create-group-dates {
         grid-template-columns: 1fr;
     }
 
-    .create-group-actions {
+    .create-group-actions,
+    .create-group-success-actions {
         flex-direction: column-reverse;
     }
 
-    .create-group-actions .btn {
+    .create-group-actions .btn,
+    .create-group-success-actions .btn {
         width: 100%;
     }
 }

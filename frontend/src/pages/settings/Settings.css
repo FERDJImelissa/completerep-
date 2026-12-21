@@ -1,0 +1,305 @@
+.settings-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.settings-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.settings-title {
+    margin: 0;
+    font-size: var(--font-size-page-title);
+    line-height: var(--line-height-page-title);
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.settings-subtitle {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    line-height: 20px;
+    color: var(--color-text-secondary);
+}
+
+.settings-card {
+    background-color: var(--color-surface);
+    border: 1px solid #EEF2F6;
+    border-radius: var(--radius-card-large);
+    box-shadow: 0 4px 16px rgba(36, 59, 83, 0.04);
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.settings-card-head {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.settings-card-title {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 22px;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.settings-card-subtitle {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 18px;
+    color: var(--color-text-secondary);
+}
+
+.settings-rows {
+    display: flex;
+    flex-direction: column;
+}
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid #F1F5F9;
+}
+
+.settings-row-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.settings-row-label {
+    font-size: 13.5px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.settings-row-value {
+    font-size: 12.5px;
+    line-height: 18px;
+    color: var(--color-text-secondary);
+    word-break: break-word;
+}
+
+.settings-row-hint {
+    font-size: 11.5px;
+    color: #B45309;
+    margin-top: 2px;
+}
+
+.settings-edit-btn {
+    padding: 6px 14px;
+    font-size: 12.5px;
+    flex-shrink: 0;
+}
+
+/* Preferences Grid */
+.settings-prefs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding-top: 4px;
+}
+
+/* Turquoise Toggle Switch (matching Figma) */
+.settings-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.settings-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.settings-switch-slider {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    border-radius: 99px;
+    background-color: #CBD5E1;
+    transition: background-color 0.2s ease;
+}
+
+.settings-switch-slider::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+    transition: transform 0.2s ease;
+}
+
+.settings-switch input:checked + .settings-switch-slider {
+    background-color: var(--color-secondary);
+}
+
+.settings-switch input:checked + .settings-switch-slider::before {
+    transform: translateX(20px);
+}
+
+.settings-switch input:disabled + .settings-switch-slider {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Danger Zone Card (matching Figma bottom red card) */
+.settings-danger-card {
+    background-color: #FFF8F8;
+    border: 1px solid #FECACA;
+    border-radius: var(--radius-card-large);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.settings-danger-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--color-danger);
+}
+
+.settings-danger-desc {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: var(--color-text-secondary);
+}
+
+.settings-danger-solid-btn {
+    border: none;
+    background-color: var(--color-danger);
+    color: #FFFFFF;
+    border-radius: var(--radius-button);
+    padding: 9px 16px;
+    font-family: var(--font-family);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.settings-danger-solid-btn:hover:not(:disabled) {
+    background-color: #B91C1C;
+}
+
+.settings-danger-solid-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* Delete Account Confirmation Modal (matching 2nd Figma screenshot) */
+.settings-delete-modal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+}
+
+.settings-delete-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background-color: #FEE2E2;
+    color: var(--color-danger);
+}
+
+.settings-delete-title {
+    margin: 0;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.settings-delete-desc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 19px;
+    color: var(--color-text-secondary);
+}
+
+.settings-delete-form {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 4px;
+}
+
+.settings-delete-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+.settings-modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.settings-modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+@media (max-width: 700px) {
+    .settings-prefs-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .settings-delete-actions,
+    .settings-modal-actions {
+        flex-direction: column-reverse;
+        width: 100%;
+    }
+
+    .settings-delete-actions .btn,
+    .settings-delete-actions .settings-danger-solid-btn,
+    .settings-modal-actions .btn {
+        width: 100%;
+    }
+}

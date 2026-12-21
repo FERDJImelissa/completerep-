@@ -1,8 +1,11 @@
 import { useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import AppLayout from "../../layouts/AppLayout";
 import Button from "../../components/common/Button";
 import EmptyState from "../../components/common/EmptyState";
+import Input from "../../components/common/Input";
+import Loading from "../../components/common/Loading";
+import Modal from "../../components/common/Modal";
 import SearchBar from "../../components/common/SearchBar";
 import GroupCard from "../../components/groups/GroupCard";
 import CreateGroupModal from "../../components/groups/CreateGroupModal";
@@ -12,8 +15,10 @@ import "./Groups.css";
 const CATEGORIES = ["Tous", "Colocation", "Voyage", "Études"];
 
 function Groups() {
+    const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const { groups, addGroup } = useGroups();
+    const { groups, isLoading, error, addGroup, joinGroupByCode } =
+        useGroups();
 
     const [searchQuery, setSearchQuery] = useState(
         () => searchParams.get("q") || ""
@@ -22,8 +27,16 @@ function Groups() {
     const [sortBy, setSortBy] = useState("recent");
     const [isCreateOpen, setIsCreateOpen] = useState(false);
 
+    const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
+    const [modalInviteCode, setModalInviteCode] = useState("");
+    const [modalInviteError, setModalInviteError] = useState("");
+    const [modalInviteSuccess, setModalInviteSuccess] = useState("");
+    const [isJoiningModal, setIsJoiningModal] = useState(false);
+
     const [inviteCode, setInviteCode] = useState("");
     const [inviteMessage, setInviteMessage] = useState("");
+    const [inviteSuccess, setInviteSuccess] = useState("");
+    const [isJoiningInline, setIsJoiningInline] = useState(false);
     const inviteInputRef = useRef(null);
 
     const filteredGroups = useMemo(() => {
@@ -52,15 +65,68 @@ function Groups() {
         });
     }, [groups, searchQuery, activeCategory, sortBy]);
 
-    const handleJoinSubmit = (e) => {
+    const handleJoinSubmit = async (e) => {
         e.preventDefault();
-        if (!inviteCode.trim()) {
+        setInviteMessage("");
+        setInviteSuccess("");
+
+        const trimmed = inviteCode.trim();
+        if (!trimmed) {
             setInviteMessage("Veuillez saisir un code d'invitation.");
             return;
         }
-        setInviteMessage(
-            "La validation des codes d'invitation nécessite la connexion au backend."
-        );
+
+        setIsJoiningInline(true);
+        try {
+            const result = await joinGroupByCode(trimmed);
+            setInviteCode("");
+            setInviteSuccess(
+                result.message || "Vous avez rejoint le groupe avec succès !"
+            );
+            if (result.group?.id) {
+                navigate(`/groups/${result.group.id}`);
+            }
+        } catch (err) {
+            setInviteMessage(
+                err?.message || "Impossible de rejoindre ce groupe."
+            );
+        } finally {
+            setIsJoiningInline(false);
+        }
+    };
+
+    const handleJoinModalSubmit = async (e) => {
+        e.preventDefault();
+        setModalInviteError("");
+        setModalInviteSuccess("");
+
+        const trimmed = modalInviteCode.trim();
+        if (!trimmed) {
+            setModalInviteError("Veuillez saisir un code d'invitation.");
+            return;
+        }
+
+        setIsJoiningModal(true);
+        try {
+            const result = await joinGroupByCode(trimmed);
+            setModalInviteSuccess(
+                result.message || "Vous avez rejoint le groupe avec succès !"
+            );
+            if (result.group?.id) {
+                setTimeout(() => {
+                    setIsJoinModalOpen(false);
+                    setModalInviteCode("");
+                    setModalInviteSuccess("");
+                    navigate(`/groups/${result.group.id}`);
+                }, 700);
+            }
+        } catch (err) {
+            setModalInviteError(
+                err?.message || "Impossible de rejoindre ce groupe."
+            );
+        } finally {
+            setIsJoiningModal(false);
+        }
     };
 
     return (
@@ -84,9 +150,13 @@ function Groups() {
                     <div className="groups-header-actions">
                         <Button
                             variant="outline"
-                            onClick={() => inviteInputRef.current?.focus()}
+                            onClick={() => {
+                                setModalInviteError("");
+                                setModalInviteSuccess("");
+                                setIsJoinModalOpen(true);
+                            }}
                         >
-                            Rejoindre avec un code
+                            Rejoindre un groupe
                         </Button>
                         <Button
                             variant="secondary"
@@ -155,10 +225,24 @@ function Groups() {
                 </section>
 
                 {/* Groups Grid or Empty State */}
-                {filteredGroups.length > 0 ? (
+                {error && (
+                    <p className="groups-join-note" role="alert">
+                        {error}
+                    </p>
+                )}
+
+                {isLoading && groups.length === 0 ? (
+                    <Loading text="Chargement de vos groupes..." />
+                ) : filteredGroups.length > 0 ? (
                     <section className="groups-grid">
                         {filteredGroups.map((group) => (
-                            <GroupCard key={group.id} group={group} />
+                            <GroupCard
+                                key={group.id}
+                                group={group}
+                                onOpen={(selected) =>
+                                    navigate(`/groups/${selected.id}`)
+                                }
+                            />
                         ))}
                     </section>
                 ) : (
@@ -211,8 +295,8 @@ function Groups() {
                             Rejoindre avec un code d'invitation
                         </h2>
                         <p className="groups-join-desc">
-                            Saisissez le code reçu par un membre. Un code n'est
-                            utilisable qu'une seule fois.
+                            Saisissez le code reçu par un membre pour rejoindre
+                            le groupe.
                         </p>
 
                         <form
@@ -231,13 +315,24 @@ function Groups() {
                                 className="form-input"
                                 aria-label="Code d'invitation"
                             />
-                            <Button variant="primary" type="submit">
-                                Rejoindre
+                            <Button
+                                variant="primary"
+                                type="submit"
+                                disabled={isJoiningInline}
+                            >
+                                {isJoiningInline ? "Vérification..." : "Rejoindre"}
                             </Button>
                         </form>
 
                         {inviteMessage && (
-                            <p className="groups-join-note">{inviteMessage}</p>
+                            <p className="groups-join-note" role="alert">
+                                {inviteMessage}
+                            </p>
+                        )}
+                        {inviteSuccess && (
+                            <p className="groups-join-note" role="status">
+                                {inviteSuccess}
+                            </p>
                         )}
                     </article>
 
@@ -262,6 +357,61 @@ function Groups() {
                 onClose={() => setIsCreateOpen(false)}
                 onCreateGroup={addGroup}
             />
+
+            <Modal
+                isOpen={isJoinModalOpen}
+                onClose={() => !isJoiningModal && setIsJoinModalOpen(false)}
+                title="Rejoindre un groupe"
+            >
+                <p className="create-group-subtitle">
+                    Saisissez le code d'invitation reçu par un membre du groupe
+                    (ex. COLOC-XXXXXX).
+                </p>
+
+                <form
+                    className="create-group-form"
+                    onSubmit={handleJoinModalSubmit}
+                    noValidate
+                >
+                    <Input
+                        label="Code d'invitation"
+                        type="text"
+                        name="inviteCode"
+                        placeholder="COLOC-XXXXXX"
+                        value={modalInviteCode}
+                        onChange={(e) => {
+                            setModalInviteCode(e.target.value);
+                            if (modalInviteError) setModalInviteError("");
+                        }}
+                        error={modalInviteError}
+                        required
+                    />
+
+                    {modalInviteSuccess && (
+                        <p className="create-group-copy-feedback" role="status">
+                            {modalInviteSuccess}
+                        </p>
+                    )}
+
+                    <div className="create-group-actions">
+                        <Button
+                            variant="outline"
+                            type="button"
+                            onClick={() => setIsJoinModalOpen(false)}
+                            disabled={isJoiningModal}
+                        >
+                            Annuler
+                        </Button>
+                        <Button
+                            variant="primary"
+                            type="submit"
+                            disabled={isJoiningModal}
+                        >
+                            {isJoiningModal ? "Vérification..." : "Rejoindre"}
+                        </Button>
+                    </div>
+                </form>
+            </Modal>
         </AppLayout>
     );
 }

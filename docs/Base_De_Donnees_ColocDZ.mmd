@@ -1,0 +1,235 @@
+erDiagram
+    users {
+        bigint id PK
+        varchar first_name
+        varchar last_name
+        varchar name
+        varchar email UK
+        varchar locale
+        char default_currency
+        tinyint email_notifications_enabled
+        tinyint in_app_notifications_enabled
+        varchar password
+        timestamp password_changed_at
+        timestamp email_verified_at
+        timestamp created_at
+    }
+
+    groups {
+        bigint id PK
+        varchar name
+        text description
+        varchar category
+        char currency
+        date start_date
+        date end_date
+        bigint created_by FK "NULL, ON DELETE SET NULL"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    group_members {
+        bigint id PK
+        bigint group_id FK "ON DELETE CASCADE"
+        bigint user_id FK "ON DELETE RESTRICT"
+        varchar role
+        timestamp joined_at
+        timestamp created_at
+    }
+
+    group_invitations {
+        bigint id PK
+        bigint group_id FK "ON DELETE CASCADE"
+        bigint invited_by FK "NULL, ON DELETE SET NULL"
+        varchar email
+        varchar code UK
+        varchar status
+        timestamp expires_at
+        bigint accepted_by FK "NULL, ON DELETE SET NULL"
+        timestamp accepted_at
+    }
+
+    expenses {
+        bigint id PK
+        bigint group_id FK "ON DELETE CASCADE"
+        bigint created_by FK "NULL, ON DELETE SET NULL"
+        varchar title
+        text description
+        varchar category
+        decimal amount
+        char currency
+        decimal exchange_rate
+        decimal amount_dzd
+        varchar split_type
+        date expense_date
+        varchar receipt_path
+        timestamp created_at
+    }
+
+    expense_payers {
+        bigint id PK
+        bigint expense_id FK "ON DELETE CASCADE"
+        bigint user_id FK "ON DELETE RESTRICT"
+        decimal amount_paid
+        decimal amount_paid_dzd
+        timestamp created_at
+    }
+
+    expense_shares {
+        bigint id PK
+        bigint expense_id FK "ON DELETE CASCADE"
+        bigint user_id FK "ON DELETE RESTRICT"
+        decimal share_amount
+        decimal share_amount_dzd
+        timestamp created_at
+    }
+
+    settlements {
+        bigint id PK
+        bigint group_id FK "ON DELETE CASCADE"
+        bigint from_user_id FK "ON DELETE RESTRICT"
+        bigint to_user_id FK "ON DELETE RESTRICT"
+        decimal amount
+        char currency
+        decimal exchange_rate
+        decimal amount_dzd
+        varchar payment_method
+        varchar status
+        varchar note
+        timestamp responded_at
+    }
+
+    activity_logs {
+        bigint id PK
+        bigint group_id FK "ON DELETE CASCADE"
+        bigint actor_id FK "NULL, ON DELETE SET NULL"
+        varchar action
+        varchar subject_type
+        bigint subject_id
+        json metadata
+        timestamp created_at
+    }
+
+    notifications {
+        char id PK "UUID"
+        varchar type
+        varchar notifiable_type
+        bigint notifiable_id
+        text data
+        timestamp read_at
+        timestamp created_at
+    }
+
+    orphan_archives {
+        bigint id PK
+        varchar source_table
+        bigint original_id
+        bigint group_id
+        json payload
+        timestamp archived_at
+    }
+
+    sessions {
+        varchar id PK
+        bigint user_id
+        varchar ip_address
+        text user_agent
+        longtext payload
+        int last_activity
+    }
+
+    password_reset_tokens {
+        varchar email PK
+        varchar token
+        timestamp created_at
+    }
+
+    personal_access_tokens {
+        bigint id PK
+        varchar tokenable_type
+        bigint tokenable_id
+        text name
+        varchar token UK
+        text abilities
+        timestamp last_used_at
+        timestamp expires_at
+    }
+
+    cache {
+        varchar key PK
+        mediumtext value
+        bigint expiration
+    }
+
+    cache_locks {
+        varchar key PK
+        varchar owner
+        bigint expiration
+    }
+
+    jobs {
+        bigint id PK
+        varchar queue
+        longtext payload
+        tinyint attempts
+        int reserved_at
+        int available_at
+        int created_at
+    }
+
+    job_batches {
+        varchar id PK
+        varchar name
+        int total_jobs
+        int pending_jobs
+        int failed_jobs
+        longtext failed_job_ids
+        int created_at
+    }
+
+    failed_jobs {
+        bigint id PK
+        varchar uuid UK
+        text connection
+        text queue
+        longtext payload
+        longtext exception
+        timestamp failed_at
+    }
+
+    migrations {
+        int id PK
+        varchar migration
+        int batch
+    }
+
+    %% 17 Cles etrangeres MySQL reelles (InnoDB)
+    users ||--o{ groups : "created_by (SET NULL)"
+    groups ||--o{ group_members : "group_id (CASCADE)"
+    users ||--o{ group_members : "user_id (RESTRICT)"
+
+    groups ||--o{ group_invitations : "group_id (CASCADE)"
+    users ||--o{ group_invitations : "invited_by (SET NULL)"
+    users ||--o{ group_invitations : "accepted_by (SET NULL)"
+
+    groups ||--o{ expenses : "group_id (CASCADE)"
+    users ||--o{ expenses : "created_by (SET NULL)"
+
+    expenses ||--o{ expense_payers : "expense_id (CASCADE)"
+    users ||--o{ expense_payers : "user_id (RESTRICT)"
+
+    expenses ||--o{ expense_shares : "expense_id (CASCADE)"
+    users ||--o{ expense_shares : "user_id (RESTRICT)"
+
+    groups ||--o{ settlements : "group_id (CASCADE)"
+    users ||--o{ settlements : "from_user_id (RESTRICT)"
+    users ||--o{ settlements : "to_user_id (RESTRICT)"
+
+    groups ||--o{ activity_logs : "group_id (CASCADE)"
+    users ||--o{ activity_logs : "actor_id (SET NULL)"
+
+    %% Relations logiques Laravel (sans contrainte FK SQL)
+    users ||..o{ notifications : "notifiable_id (polymorphe)"
+    users ||..o{ sessions : "user_id (session SPA)"
+    users ||..o| password_reset_tokens : "email (reinitialisation)"
+    users ||..o{ personal_access_tokens : "tokenable_id (polymorphe)"

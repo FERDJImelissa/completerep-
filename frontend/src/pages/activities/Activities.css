@@ -1,0 +1,123 @@
+.activities-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.activities-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.activities-title {
+    margin: 0;
+    font-size: var(--font-size-page-title);
+    line-height: var(--line-height-page-title);
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.activities-subtitle {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    line-height: 20px;
+    color: var(--color-text-secondary);
+}
+
+.activities-panel {
+    background-color: var(--color-surface);
+    border: 1px solid #EEF2F6;
+    border-radius: var(--radius-card-large);
+    box-shadow: 0 4px 16px rgba(36, 59, 83, 0.04);
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.activities-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.activities-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.activities-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid #EEF2F6;
+    border-radius: 12px;
+    background-color: var(--color-surface);
+    cursor: pointer;
+    transition: background-color 0.12s ease, transform 0.12s ease;
+}
+
+.activities-row:hover {
+    background-color: #F8FAFC;
+    transform: translateY(-1px);
+}
+
+.activities-row-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.activities-row-text {
+    font-size: 13.5px;
+    color: var(--color-primary);
+}
+
+.activities-row-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.activities-group-link {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-secondary);
+    text-decoration: none;
+}
+
+.activities-group-link:hover {
+    text-decoration: underline;
+}
+
+.activities-date {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+    .activities-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .activities-row-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
